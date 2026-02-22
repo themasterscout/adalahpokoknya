@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visual Novel Mini</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Arial', sans-serif;
+    background-color: #000;
+    color: #fff;
+    overflow: hidden;
+  }
+  #game-container {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    background-size: cover;
+    background-position: center;
+  }
+  #character-img {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    max-height: 70%;
+  }
+  #dialogue-box {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    background-color: rgba(0,0,0,0.7);
+    padding: 20px;
+    box-sizing: border-box;
+  }
+  #dialogue-text {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+  .choice-btn {
+    margin: 5px;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 10px;
+    background-color: #ff7fff;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .choice-btn:hover {
+    background-color: #d65cd6;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <img id="character-img" src="" alt="">
+  <div id="dialogue-box">
+    <div id="dialogue-text"></div>
+    <div id="choices"></div>
+  </div>
+</div>
+
+<audio id="bg-music" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const story = {
+  start: {
+    text: "Kamu bangun pagi, mau sarapan atau tidur lagi?",
+    background: "bg_room.jpg", // ganti dengan link background
+    character: "char_happy.png", // ganti dengan link karakter
+    choices: [
+      { text: "Sarapan", next: "breakfast" },
+      { text: "Tidur lagi", next: "sleep" }
+    ]
+  },
+  breakfast: {
+    text: "Kamu sarapan telur dan roti. Enak!",
+    background: "bg_kitchen.jpg",
+    character: "char_eating.png",
+    choices: [
+      { text: "Pergi sekolah", next: "school" }
+    ]
+  },
+  sleep: {
+    text: "Kamu tidur lagi, tiba-tiba kesiangan!",
+    background: "bg_room.jpg",
+    character: "char_shocked.png",
+    choices: [
+      { text: "Lari ke sekolah", next: "school" }
+    ]
+  },
+  school: {
+    text: "Kamu sampai di sekolah, hari baru dimulai!",
+    background: "bg_school.jpg",
+    character: "",
+    choices: []
+  }
+};
+
+let current = localStorage.getItem("vn_progress") || "start";
+
+const container = document.getElementById("game-container");
+const charImg = document.getElementById("character-img");
+const dialogueText = document.getElementById("dialogue-text");
+const choicesDiv = document.getElementById("choices");
+const bgMusic = document.getElementById("bg-music");
+
+function showScene() {
+  const scene = story[current];
+  container.style.backgroundImage = `url('${scene.background}')`;
+
+  if(scene.character) {
+    charImg.src = scene.character;
+    charImg.style.display = "block";
+  } else {
+    charImg.style.display = "none";
+  }
+
+  dialogueText.textContent = scene.text;
+  choicesDiv.innerHTML = "";
+
+  if(scene.choices.length === 0) {
+    const btn = document.createElement("button");
+    btn.textContent = "Restart";
+    btn.classList.add("choice-btn");
+    btn.onclick = () => {
+      current = "start";
+      localStorage.removeItem("vn_progress");
+      showScene();
+    };
+    choicesDiv.appendChild(btn);
+  } else {
+    scene.choices.forEach(choice => {
+      const btn = document.createElement("button");
+      btn.textContent = choice.text;
+      btn.classList.add("choice-btn");
+      btn.onclick = () => {
+        current = choice.next;
+        localStorage.setItem("vn_progress", current);
+        showScene();
+      };
+      choicesDiv.appendChild(btn);
+    });
+  }
+
+  if(bgMusic.paused) bgMusic.play();
+}
+
+showScene();
+</script>
+
+</body>
+</html>
